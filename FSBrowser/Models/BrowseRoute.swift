@@ -10,6 +10,7 @@ struct DirectoryRef: Hashable, Identifiable, Sendable {
 enum BrowseRoute: Hashable {
     case directory(DirectoryRef)
     case preview(URL)
+    case device
 }
 
 enum SortKey: String, CaseIterable, Identifiable {
