@@ -14,6 +14,8 @@ struct FilePreviewView: View {
     @State private var showHex = false
     @State private var showQuickLook = false
     @State private var showDetails = false
+    @State private var showEditor = false
+    @State private var editable = false
     @State private var shareRequest: ShareRequest?
     @State private var isLoading = true
     @State private var errorMessage: String?
@@ -42,6 +44,14 @@ struct FilePreviewView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
+                if editable {
+                    Button {
+                        showEditor = true
+                    } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .accessibilityLabel("Edit text")
+                }
                 if payload != nil {
                     Button {
                         showHex.toggle()
@@ -57,6 +67,13 @@ struct FilePreviewView: View {
                 }
                 .accessibilityLabel("Details")
                 shareMenu
+            }
+        }
+        .sheet(isPresented: $showEditor) {
+            if let text = text {
+                TextEditorView(url: url, initialText: text) {
+                    Task { await load() }
+                }
             }
         }
         .sheet(isPresented: $showDetails) {
@@ -202,6 +219,7 @@ struct FilePreviewView: View {
 
     private func load() async {
         isLoading = true
+        editable = false
         defer { isLoading = false }
         let service = appModel.fileSystem
         let target = url
@@ -220,6 +238,10 @@ struct FilePreviewView: View {
             }.value
             payload = loaded
             apply(payload: loaded, typeIdentifier: loaded.typeIdentifier ?? loadedDetails.typeIdentifier)
+            // Only offer editing for a fully loaded UTF-8 text file in a writable location.
+            if mode == .text, !loaded.truncated, let text, text.data(using: .utf8) != nil {
+                editable = service.isWritableDirectory(target.deletingLastPathComponent())
+            }
         } catch is CancellationError {
             return
         } catch {
