@@ -1,6 +1,6 @@
 import Foundation
 
-/// Runtime helper for detecting a usable App Group and (later) calling worse_query.
+/// Runtime helper for detecting a usable App Group and calling worse_query.
 ///
 /// worse_query only works when the running app has a valid App Group entitlement.
 /// SideStore / AltStore often assign a different group ID than the one declared
@@ -14,8 +14,6 @@ final class WorseQueryService {
     private let candidates: [String] = [
         "group.com.example.fsbrowser",
         "group.com.example.fsbrowser.shared"
-        // SideStore / AltStore may inject additional groups; we also try any
-        // group that `containerURL` accepts.
     ]
 
     /// Returns the first App Group identifier that the system accepts, or nil.
@@ -36,14 +34,24 @@ final class WorseQueryService {
         return "No App Group — worse_query cannot run"
     }
 
-    /// Quick probe: try to obtain a container URL and report success.
-    /// Full worse_query call requires the Objective-C source to be linked.
+    /// Probe App Group and attempt a real worse_query call on a known path.
     func probe() -> (hasGroup: Bool, detail: String) {
-        if let group = detectAppGroup() {
-            let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
-            let path = url?.path ?? "(no path)"
-            return (true, "Group \(group)\nContainer: \(path)")
+        guard let group = detectAppGroup() else {
+            return (false, "No usable App Group found. Re-sign with SideStore / AltStore.")
         }
-        return (false, "No usable App Group found. Re-sign with a tool that preserves the entitlement (SideStore / AltStore).")
+
+        let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+        let path = url?.path ?? "(no path)"
+
+        // Test path that should exist on iOS 26/27
+        let testPath = "/var/mobile/Containers/Data/Application"
+        let handle = worse_query(testPath as NSString, group as NSString, true, false)
+
+        if handle >= 0 {
+            worse_query_release(handle)
+            return (true, "Ready\nGroup: \(group)\nContainer: \(path)\nworse_query succeeded (handle \(handle))")
+        } else {
+            return (true, "Group OK: \(group)\nContainer: \(path)\nworse_query failed with code \(handle)")
+        }
     }
 }
