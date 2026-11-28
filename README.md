@@ -27,6 +27,8 @@ There is no App Group, iCloud container, or push entitlement.
 
 - Browse a folder with name, type icon, size, and modified date. Sort by name, size, or date. Search the current folder. Show hidden files from the sort menu.
 - Preview text in a scrollable monospaced view, with a hex toggle. Large text files show a prefix rather than loading the whole file.
+- Edit a text file in place from its preview (pencil button). Editing is only offered for a fully loaded UTF-8 text file in a writable folder; truncated previews and UTF-16 files stay read-only so a save cannot lose data.
+- Open the Device screen from Locations to see the device name, model, iOS version, uptime, battery, memory, processors, locale, time zone, and a per-folder storage breakdown (Documents, Library, Caches, Temporary, App Bundle). All values come from public APIs (`UIDevice`, `ProcessInfo`, `FileManager`); folder sizes are calculated on the device.
 - Preview images. PDFs and other types open in Quick Look (`QLPreviewController`). If a file cannot be previewed, the app shows metadata and still offers hex and Quick Look.
 - Create a folder, rename, duplicate, copy, move, and delete (delete asks first). The app bundle stays read-only. Failures show an alert instead of crashing.
 - Import files with the system document picker, and share or export with Share Link and the system share sheet.
@@ -39,6 +41,9 @@ There is no App Group, iCloud container, or push entitlement.
 project.yml                         XcodeGen spec. Change the bundle id and display name here.
 FSBrowser.xcodeproj                 Generated project, committed so the app builds without XcodeGen.
 FSBrowser/                          SwiftUI app (views, FileSystemService, bookmark store).
+FSBrowser/Services/DeviceInfoService.swift   Device and system info from public APIs.
+FSBrowser/Views/DeviceInfoView.swift         Device screen with storage breakdown.
+FSBrowser/Views/TextEditorView.swift         In-place text editor.
 FSBrowser/Info.plist                Display name variable, file sharing, usage strings.
 scripts/build-unsigned-ipa.sh       Archive (or build) without signing and zip the IPA.
 .github/workflows/build-ipa.yml     macOS GitHub Actions job that uploads the IPA.
