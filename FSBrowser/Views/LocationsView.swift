@@ -16,6 +16,18 @@ struct LocationsView: View {
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
             }
 
+            Section("Device") {
+                NavigationLink(value: BrowseRoute.device) {
+                    LocationRow(
+                        title: "Device",
+                        detail: deviceDetail,
+                        systemImage: "iphone",
+                        tint: .indigo,
+                        readOnly: false
+                    )
+                }
+            }
+
             Section("On this iPhone") {
                 ForEach(appModel.sandbox) { location in
                     NavigationLink(value: BrowseRoute.directory(directoryRef(for: location))) {
@@ -48,21 +60,19 @@ struct LocationsView: View {
                                 readOnly: false
                             )
                         }
-                        .swipeActions {
-                            Button(role: .destructive) {
-                                folderPendingRemoval = folder
-                                confirmRemoval = true
-                            } label: {
-                                Label("Remove", systemImage: "minus.circle")
-                            }
-                        }
                     }
                 }
             } header: {
-                Text("From the Files app")
+                Text("Folders from Files")
             } footer: {
-                if let warning = appModel.bookmarkWarning {
-                    Text(warning)
+                Text("Swipe left on a granted folder to remove access. The folder itself is not deleted.")
+            }
+
+            Section {
+                Button {
+                    showFolderImporter = true
+                } label: {
+                    Label("Add Folder from Files", systemImage: "folder.badge.plus")
                 }
             }
         }
@@ -73,10 +83,12 @@ struct LocationsView: View {
                 DirectoryBrowserView(directory: directory)
             case .preview(let url):
                 FilePreviewView(url: url)
+            case .device:
+                DeviceInfoView()
             }
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     showAbout = true
                 } label: {
@@ -84,80 +96,72 @@ struct LocationsView: View {
                 }
                 .accessibilityLabel("About")
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showFolderImporter = true
-                } label: {
-                    Image(systemName: "folder.badge.plus")
-                }
-                .accessibilityLabel("Add Folder from Files")
-            }
-        }
-        .refreshable {
-            appModel.refresh()
-        }
-        .task {
-            appModel.refresh()
         }
         .sheet(isPresented: $showAbout) {
-            NavigationStack {
-                AboutView()
-            }
+            AboutView()
         }
         .fileImporter(
             isPresented: $showFolderImporter,
             allowedContentTypes: [.folder],
             allowsMultipleSelection: false
         ) { result in
-            handleFolderImport(result)
+            switch result {
+            case .success(let urls):
+                if let url = urls.first {
+                    addFolder(url)
+                }
+            case .failure(let error):
+                errorMessage = error.localizedDescription
+            }
         }
         .errorAlert($errorMessage)
         .confirmationDialog(
-            "Remove access to this folder?",
+            "Remove Access",
             isPresented: $confirmRemoval,
-            titleVisibility: .visible,
-            presenting: folderPendingRemoval
-        ) { folder in
-            Button("Remove Access", role: .destructive) {
-                appModel.removeExternalFolder(id: folder.id)
+            titleVisibility: .visible
+        ) {
+            Button("Remove", role: .destructive) {
+                if let folder = folderPendingRemoval {
+                    appModel.removeExternalFolder(folder)
+                }
                 folderPendingRemoval = nil
             }
             Button("Cancel", role: .cancel) {
                 folderPendingRemoval = nil
             }
-        } message: { _ in
-            Text("The folder stays where it is. FSBrowser only forgets the bookmark.")
+        } message: {
+            Text("The folder stays where it is. FSBrowser will just stop opening it until you add it again.")
         }
+        .onAppear {
+            appModel.refresh()
+        }
+    }
+
+    private func tint(for locationId: String) -> Color {
+        switch locationId {
+        case "documents": return .blue
+        case "library": return .purple
+        case "caches": return .orange
+        case "temporary": return .cyan
+        case "bundle": return .gray
+        default: return .accentColor
+        }
+    }
+
+    private var deviceDetail: String {
+        let info = DeviceInfoService.current()
+        return "\(info.modelName) · \(info.systemName) \(info.systemVersion)"
     }
 
     private func directoryRef(for location: SandboxLocation) -> DirectoryRef {
         DirectoryRef(url: location.url, title: location.name, readOnly: location.readOnly)
     }
 
-    private func tint(for id: String) -> Color {
-        switch id {
-        case "documents": return .blue
-        case "library": return .purple
-        case "caches": return .orange
-        case "temporary": return .teal
-        case "bundle": return .gray
-        default: return .accentColor
-        }
-    }
-
-    private func handleFolderImport(_ result: Result<[URL], Error>) {
-        switch result {
-        case .failure(let error):
-            if !error.isUserCancellation {
-                errorMessage = error.localizedDescription
-            }
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            do {
-                try appModel.addExternalFolder(url: url)
-            } catch {
-                errorMessage = error.localizedDescription
-            }
+    private func addFolder(_ url: URL) {
+        do {
+            try appModel.addExternalFolder(url: url)
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }
