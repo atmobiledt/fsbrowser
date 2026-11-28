@@ -18,8 +18,8 @@ final class MHAService {
     /// Common classes: 2 = app data, 7 = app group, 13 = MobileGestalt, etc.
     func enumerate(class cls: UInt64, limit: Int = 200) -> (ids: [String], error: String?) {
         var err: NSString? = nil
-        let result = MCMEnumerateIdentifiersForClass(cls, limit, &err)
-        let ids = (result as? [String]) ?? []
+        let result = MCMEnumerateIdentifiersForClass(cls, UInt(limit), &err)
+        let ids = (result as [String]? ) ?? []
         return (ids, err as String?)
     }
 
