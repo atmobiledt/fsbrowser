@@ -1,26 +1,14 @@
 # FSBrowser — XcodeGen project spec
 #
-# Change these two settings, then regenerate (or let GitHub Actions do it):
-#
-#   PRODUCT_BUNDLE_IDENTIFIER   bundle id. Default: com.example.fsbrowser
-#                               Use something unique before sideloading, for example
-#                               com.yourname.fsbrowser. A free Apple ID cannot reuse
-#                               a bundle id that is already registered to another team.
-#
-#   APP_DISPLAY_NAME            name under the icon. Default: FSBrowser
-#                               Info.plist sets CFBundleDisplayName to $(APP_DISPLAY_NAME),
-#                               so this build setting is what the installed app shows.
-#                               You can also replace that variable in FSBrowser/Info.plist
-#                               with a literal string.
-#
-# Generate the Xcode project (also committed, so a Mac without XcodeGen can build):
-#
-#   xcodegen generate
+# IMPORTANT for MHA-C2 / 3105 algorithm:
+# Bundle ID MUST be exactly com.apple.mobile.MobileHouseArrest
+# and the app must be signed with an enterprise certificate.
+# SideStore / AltStore will not work.
 #
 name: FSBrowser
 options:
   minimumXcodeGenVersion: "2.42.0"
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.apple.mobile
   deploymentTarget:
     iOS: "16.0"
   developmentLanguage: en
@@ -48,15 +36,13 @@ targets:
       path: FSBrowser/FSBrowser.entitlements
     settings:
       base:
-        # Bundle id — change this before you sideload. See the comment at the top.
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.fsbrowser
+        PRODUCT_BUNDLE_IDENTIFIER: com.apple.mobile.MobileHouseArrest
         PRODUCT_NAME: FSBrowser
-        # Display name — change this to rename the icon label. See the comment at the top.
         APP_DISPLAY_NAME: FSBrowser
         INFOPLIST_FILE: FSBrowser/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "4"
+        CURRENT_PROJECT_VERSION: "5"
         TARGETED_DEVICE_FAMILY: "1"
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         SWIFT_VERSION: "5.0"
