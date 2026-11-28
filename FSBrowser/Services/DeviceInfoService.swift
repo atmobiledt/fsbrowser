@@ -1,0 +1,1 @@
+$(cat /tmp/fsbrowser-v1.1/FSBrowser/Services/DeviceInfoService.swift)
