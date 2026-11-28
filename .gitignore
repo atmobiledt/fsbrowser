@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode user state (the project itself is committed)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+DerivedData/
+build/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# Editors
+.idea/
+*.swp
