@@ -44,8 +44,9 @@ final class WorseQueryService {
         let path = url?.path ?? "(no path)"
 
         // Test path that should exist on iOS 26/27
+        // Bridging header imports NSString* as String in Swift.
         let testPath = "/var/mobile/Containers/Data/Application"
-        let handle = worse_query(testPath as NSString, group as NSString, true, false)
+        let handle = worse_query(testPath, group, true, false)
 
         if handle >= 0 {
             worse_query_release(handle)
