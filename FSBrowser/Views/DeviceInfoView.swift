@@ -42,7 +42,7 @@ struct DeviceInfoView: View {
                     DeviceRow(title: "Time zone", value: info.timeZoneIdentifier)
                 }
 
-                Section("Storage") {
+                Section {
                     DeviceStorageCard(info: appModel.storage)
                         .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                     ForEach(appModel.sandbox) { location in
@@ -60,6 +60,8 @@ struct DeviceInfoView: View {
                         }
                         .padding(.vertical, 4)
                     }
+                } header: {
+                    Text("Storage")
                 } footer: {
                     Text("Folder sizes are calculated on this device from the files inside each folder.")
                 }
