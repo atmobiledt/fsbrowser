@@ -2,10 +2,6 @@ import SwiftUI
 import UIKit
 
 /// System information and a per-folder storage breakdown.
-///
-/// Everything shown here comes from public APIs (`UIDevice`, `ProcessInfo`,
-/// `FileManager`) and from the app's own sandbox folders. It does not read
-/// the device root, `/var`, `/System`, or other apps' data.
 struct DeviceInfoView: View {
     @EnvironmentObject private var appModel: AppModel
 
@@ -15,6 +11,8 @@ struct DeviceInfoView: View {
     @State private var sizeTask: Task<Void, Never>?
     @State private var wqStatus: String = "Checking…"
     @State private var wqDetail: String = ""
+    @State private var mhaStatus: String = "Checking…"
+    @State private var mhaDetail: String = ""
 
     var body: some View {
         List {
@@ -78,6 +76,19 @@ struct DeviceInfoView: View {
                     }
                 }
 
+                Section("MHA-C2 (3105 algorithm)") {
+                    DeviceRow(title: "Status", value: mhaStatus)
+                    if !mhaDetail.isEmpty {
+                        Text(mhaDetail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                    Text("Requires Bundle ID com.apple.mobile.MobileHouseArrest + enterprise cert.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("App") {
                     DeviceRow(title: "Name", value: info.appDisplayName)
                     DeviceRow(title: "Version", value: "\(info.appVersion) (\(info.appBuild))")
@@ -114,12 +125,24 @@ struct DeviceInfoView: View {
         info = DeviceInfoService.current()
         loadFolderSizes()
         refreshWQ()
+        refreshMHA()
     }
 
     private func refreshWQ() {
         let result = WorseQueryService.shared.probe()
         wqStatus = result.hasGroup ? "Ready" : "No App Group"
         wqDetail = result.detail
+    }
+
+    private func refreshMHA() {
+        let mha = MHAService.shared
+        mhaStatus = mha.isAvailable ? "Bridge available" : "Bridge unavailable"
+        let (ids, err) = mha.enumerate(class: 2, limit: 5)
+        if let err = err {
+            mhaDetail = "Enumerate error: \(err)"
+        } else {
+            mhaDetail = "Sample app containers: \(ids.prefix(5).joined(separator: ", "))"
+        }
     }
 
     private func loadFolderSizes() {
