@@ -115,36 +115,30 @@ struct LocationsView: View {
             allowedContentTypes: [.folder],
             allowsMultipleSelection: false
         ) { result in
-            switch result {
-            case .success(let urls):
-                if let url = urls.first {
-                    addFolder(url)
-                }
-            case .failure(let error):
-                errorMessage = error.localizedDescription
-            }
+            handleFolderImport(result)
         }
         .errorAlert($errorMessage)
         .confirmationDialog(
-            "Remove Access",
+            "Remove access to this folder?",
             isPresented: $confirmRemoval,
-            titleVisibility: .visible
-        ) {
-            Button("Remove", role: .destructive) {
-                if let folder = folderPendingRemoval {
-                    appModel.removeExternalFolder(folder)
-                }
+            titleVisibility: .visible,
+            presenting: folderPendingRemoval
+        ) { folder in
+            Button("Remove Access", role: .destructive) {
+                appModel.removeExternalFolder(id: folder.id)
                 folderPendingRemoval = nil
             }
             Button("Cancel", role: .cancel) {
                 folderPendingRemoval = nil
             }
-        } message: {
-            Text("The folder stays where it is. FSBrowser will just stop opening it until you add it again.")
+        } message: { _ in
+            Text("The folder stays where it is. FSBrowser only forgets the bookmark.")
         }
-        .onAppear {
-            appModel.refresh()
-        }
+    }
+
+    private var deviceDetail: String {
+        let info = DeviceInfoService.current()
+        return "\(info.modelName) · \(info.systemName) \(info.systemVersion)"
     }
 
     private func tint(for locationId: String) -> Color {
@@ -158,19 +152,21 @@ struct LocationsView: View {
         }
     }
 
-    private var deviceDetail: String {
-        let info = DeviceInfoService.current()
-        return "\(info.modelName) · \(info.systemName) \(info.systemVersion)"
-    }
-
     private func directoryRef(for location: SandboxLocation) -> DirectoryRef {
         DirectoryRef(url: location.url, title: location.name, readOnly: location.readOnly)
     }
 
-    private func addFolder(_ url: URL) {
-        do {
-            try appModel.addExternalFolder(url: url)
-        } catch {
+    private func handleFolderImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            if let url = urls.first {
+                do {
+                    try appModel.addExternalFolder(url: url)
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+        case .failure(let error):
             errorMessage = error.localizedDescription
         }
     }
