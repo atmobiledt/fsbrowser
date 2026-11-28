@@ -286,16 +286,14 @@ final class FileSystemService: @unchecked Sendable {
                 .totalFileSizeKey,
                 .creationDateKey,
                 .contentModificationDateKey,
-                .filePosixPermissionsKey,
                 .typeIdentifierKey,
                 .localizedTypeDescriptionKey
             ]
             let values = try url.resourceValues(forKeys: keys)
-            var permissions = values.filePosixPermissions
-            if permissions == nil {
-                let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
-                permissions = (attributes?[.posixPermissions] as? NSNumber)?.intValue
-            }
+            // filePosixPermissionsKey is not part of the iOS URLResourceKey set.
+            // FileManager's POSIX attribute is the supported way to read the mode.
+            let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+            let permissions = (attributes?[.posixPermissions] as? NSNumber)?.intValue
             let typeIdentifier = values.typeIdentifier
             let type = typeIdentifier.flatMap { UTType($0) }
             let byteCount = values.totalFileSize ?? values.fileSize ?? 0
