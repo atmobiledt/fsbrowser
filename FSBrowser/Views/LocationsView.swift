@@ -60,12 +60,22 @@ struct LocationsView: View {
                                 readOnly: false
                             )
                         }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                folderPendingRemoval = folder
+                                confirmRemoval = true
+                            } label: {
+                                Label("Remove", systemImage: "minus.circle")
+                            }
+                        }
                     }
                 }
             } header: {
-                Text("Folders from Files")
+                Text("From the Files app")
             } footer: {
-                Text("Swipe left on a granted folder to remove access. The folder itself is not deleted.")
+                if let warning = appModel.bookmarkWarning {
+                    Text(warning)
+                }
             }
 
             Section {
@@ -88,7 +98,7 @@ struct LocationsView: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .navigationBarLeading) {
                 Button {
                     showAbout = true
                 } label: {
