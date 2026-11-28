@@ -13,6 +13,8 @@ struct DeviceInfoView: View {
     @State private var folderSizes: [String: Int64] = [:]
     @State private var sizingInProgress = false
     @State private var sizeTask: Task<Void, Never>?
+    @State private var wqStatus: String = "Checking…"
+    @State private var wqDetail: String = ""
 
     var body: some View {
         List {
@@ -66,6 +68,16 @@ struct DeviceInfoView: View {
                     Text("Folder sizes are calculated on this device from the files inside each folder.")
                 }
 
+                Section("worse_query") {
+                    DeviceRow(title: "Status", value: wqStatus)
+                    if !wqDetail.isEmpty {
+                        Text(wqDetail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                }
+
                 Section("App") {
                     DeviceRow(title: "Name", value: info.appDisplayName)
                     DeviceRow(title: "Version", value: "\(info.appVersion) (\(info.appBuild))")
@@ -101,6 +113,13 @@ struct DeviceInfoView: View {
         UIDevice.current.isBatteryMonitoringEnabled = true
         info = DeviceInfoService.current()
         loadFolderSizes()
+        refreshWQ()
+    }
+
+    private func refreshWQ() {
+        let result = WorseQueryService.shared.probe()
+        wqStatus = result.hasGroup ? "Ready" : "No App Group"
+        wqDetail = result.detail
     }
 
     private func loadFolderSizes() {
