@@ -1,0 +1,86 @@
+# FSBrowser — XcodeGen project spec
+#
+# Change these two settings, then regenerate (or let GitHub Actions do it):
+#
+#   PRODUCT_BUNDLE_IDENTIFIER   bundle id. Default: com.example.fsbrowser
+#                               Use something unique before sideloading, for example
+#                               com.yourname.fsbrowser. A free Apple ID cannot reuse
+#                               a bundle id that is already registered to another team.
+#
+#   APP_DISPLAY_NAME            name under the icon. Default: FSBrowser
+#                               Info.plist sets CFBundleDisplayName to $(APP_DISPLAY_NAME),
+#                               so this build setting is what the installed app shows.
+#                               You can also replace that variable in FSBrowser/Info.plist
+#                               with a literal string.
+#
+# Generate the Xcode project (also committed, so a Mac without XcodeGen can build):
+#
+#   xcodegen generate
+#
+name: FSBrowser
+options:
+  minimumXcodeGenVersion: "2.42.0"
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+  defaultConfig: Debug
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+targets:
+  FSBrowser:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: FSBrowser
+    settings:
+      base:
+        # Bundle id — change this before you sideload. See the comment at the top.
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.fsbrowser
+        PRODUCT_NAME: FSBrowser
+        # Display name — change this to rename the icon label. See the comment at the top.
+        APP_DISPLAY_NAME: FSBrowser
+        INFOPLIST_FILE: FSBrowser/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+schemes:
+  FSBrowser:
+    build:
+      targets:
+        FSBrowser: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+    management:
+      shared: true
+      isShown: true

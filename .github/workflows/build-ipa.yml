@@ -1,0 +1,48 @@
+name: Build unsigned IPA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen 2.49.0
+        run: |
+          set -euo pipefail
+          VERSION=2.49.0
+          curl -fsSL -o "${RUNNER_TEMP}/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${VERSION}/xcodegen.zip"
+          rm -rf "${RUNNER_TEMP}/xcodegen"
+          unzip -q "${RUNNER_TEMP}/xcodegen.zip" -d "${RUNNER_TEMP}"
+          sudo "${RUNNER_TEMP}/xcodegen/install.sh" /usr/local
+          xcodegen --version
+          xcodegen --version | grep -F "${VERSION}"
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode.app ]]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Archive and package unsigned IPA
+        run: bash scripts/build-unsigned-ipa.sh
+
+      - name: Upload FSBrowser-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: FSBrowser-unsigned-ipa
+          path: build/FSBrowser-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
