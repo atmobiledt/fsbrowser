@@ -1,0 +1,36 @@
+name: Build unsigned IPA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode.app ]]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Archive and package unsigned IPA
+        run: bash scripts/build-unsigned-ipa.sh
+
+      - name: Upload ATAppGroupExplorer-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATAppGroupExplorer-unsigned-ipa
+          path: build/ATAppGroupExplorer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

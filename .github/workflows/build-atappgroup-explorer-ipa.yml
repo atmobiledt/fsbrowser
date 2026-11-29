@@ -1,0 +1,48 @@
+# GitHub Actions only runs workflows in the repository-root .github/workflows
+# directory. This job builds the nested ATAppGroupExplorer project. The copy at
+# ATAppGroupExplorer/.github/workflows/build-ipa.yml is the workflow to use if
+# the folder is moved into its own repository.
+
+name: Build AT AppGroup Explorer unsigned IPA
+
+on:
+  push:
+    paths:
+      - "ATAppGroupExplorer/**"
+      - ".github/workflows/build-atappgroup-explorer-ipa.yml"
+  pull_request:
+    paths:
+      - "ATAppGroupExplorer/**"
+      - ".github/workflows/build-atappgroup-explorer-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          set -euo pipefail
+          if [[ -d /Applications/Xcode.app ]]; then
+            sudo xcode-select -s /Applications/Xcode.app
+          fi
+          xcodebuild -version
+
+      - name: Archive and package unsigned IPA
+        working-directory: ATAppGroupExplorer
+        run: bash scripts/build-unsigned-ipa.sh
+
+      - name: Upload ATAppGroupExplorer-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATAppGroupExplorer-unsigned-ipa
+          path: ATAppGroupExplorer/build/ATAppGroupExplorer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
